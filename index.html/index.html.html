@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LIBRERIA MERCE – Todo para la escuela y oficina</title>
+  <meta name="description" content="LIBRERIA MERCE: útiles escolares, papelería, cuadernos, artículos de oficina y arte. Comprá fácil, rápido y seguro.">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#f7fafc;
+      --card:#ffffff;
+      --txt:#0f172a;
+      --muted:#64748b;
+      --primary:#2563eb;   /* azul */
+      --accent:#10b981;    /* verde */
+      --line:#e2e8f0;
+      --danger:#ef4444;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+    a{color:inherit;text-decoration:none}
+    img{max-width:100%;display:block}
+    .container{max-width:1200px;margin:0 auto;padding:0 16px}
+
+    /* Header */
+    header{
+      position:sticky;top:0;z-index:50;
+      backdrop-filter:saturate(1.2) blur(6px);
+      background:rgba(255,255,255,.85);
+      border-bottom:1px solid var(--line);
+    }
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}
+    .brand{display:flex;align-items:center;gap:10px}
+    .logo{
+      width:40px;height:40px;border-radius:10px;
+      background:linear-gradient(135deg,var(--primary),var(--accent));
+      display:grid;place-items:center;color:#fff;font-weight:800
+    }
+    .brand h1{font-size:18px;line-height:1;margin:0}
+    nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+    nav a{
+      padding:8px 10px;border-radius:10px;color:var(--muted);font-weight:600
+    }
+    nav a:hover{background:var(--card);color:var(--txt);box-shadow:0 1px 0 rgba(15,23,42,.06)}
+    .cart-btn{
+      display:flex;align-items:center;gap:8px;background:var(--primary);color:#fff;
+      padding:8px 12px;border-radius:12px;font-weight:700;border:none;cursor:pointer
+    }
+    .badge{
+      min-width:22px;height:22px;border-radius:999px;background:#fff;color:var(--primary);
+      display:grid;place-items:center;font-size:12px;font-weight:800;padding:0 6px
+    }
+
+    /* Hero / filtros */
+    .hero{padding:24px 0}
+    .filters{
+      display:grid;grid-template-columns:1.2fr .8fr .8fr;gap:12px
+    }
+    .input,.select{
+      border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;font-size:14px
+    }
+    .helper{font-size:12px;color:var(--muted);margin-top:6px}
+
+    /* Grid productos */
+    .grid{
+      display:grid;gap:16px;margin:18px 0 28px;
+      grid-template-columns:repeat(4,1fr)
+    }
+    @media (max-width:1024px){.grid{grid-template-columns:repeat(3,1fr)}}
+    @media (max-width:768px){.grid{grid-template-columns:repeat(2,1fr)}}
+    @media (max-width:500px){.grid{grid-template-columns:1fr}}
+    .card{
+      background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;
+      display:flex;flex-direction:column;transition:transform .12s ease, box-shadow .12s ease
+    }
+    .card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(15,23,42,.06)}
+    .thumb{background:#f1f5f9;aspect-ratio:4/3;display:grid;place-items:center}
+    .body{padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+    .title{font-weight:700}
+    .category{font-size:12px;color:var(--muted)}
+    .price-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .price{font-weight:800}
+    .old{color:var(--muted);text-decoration:line-through}
+    .offer-tag{margin-left:auto;background:var(--accent);color:#053b2f;padding:4px 8px;border-radius:999px;font-size:12px;font-weight:800}
+    .stock{font-size:12px;color:var(--muted)}
+    .actions{display:flex;gap:8px;margin-top:auto}
+    .btn{
+      flex:1;background:var(--primary);color:#fff;border:none;padding:10px;border-radius:12px;font-weight:700;cursor:pointer
+    }
+    .btn:disabled{opacity:.5;cursor:not-allowed}
+    .btn-outline{
+      background:transparent;border:1px solid var(--line);color:var(--txt)
+    }
+
+    /* Carrito (drawer) */
+    .drawer{
+      position:fixed;inset:0;display:none
+    }
+    .drawer.open{display:block}
+    .drawer .backdrop{position:absolute;inset:0;background:rgba(15,23,42,.4)}
+    .panel{
+      position:absolute;top:0;right:0;height:100%;width:min(420px,95vw);
+      background:#fff;border-left:1px solid var(--line);display:flex;flex-direction:column
+    }
+    .panel header{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line)}
+    .panel h3{margin:0;padding:16px}
+    .cart-list{padding:12px;display:flex;flex-direction:column;gap:12px;overflow:auto}
+    .cart-item{display:grid;grid-template-columns:64px 1fr auto;gap:10px;border:1px solid var(--line);border-radius:12px;padding:8px}
+    .qty{display:flex;align-items:center;gap:6px}
+    .qty button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:#fff;font-weight:800;cursor:pointer}
+    .danger{color:#fff;background:var(--danger);border:none;padding:8px 10px;border-radius:10px;cursor:pointer}
+    .panel footer{margin-top:auto;border-top:1px solid var(--line);padding:12px;display:grid;gap:8px}
+    .total{display:flex;justify-content:space-between;font-weight:800}
+    .checkout{background:var(--accent);color:#053b2f;border:none;padding:12px;border-radius:12px;font-weight:800;cursor:pointer}
+
+    /* Secciones */
+    section{padding:18px 0}
+    .section-title{font-size:20px;margin:0 0 8px}
+    .muted{color:var(--muted)}
+    .footer{
+      margin-top:24px;background:#0b1220;color:#e2e8f0
+    }
+    .footer .cols{
+      display:grid;grid-template-columns:2fr 1fr 1fr;gap:16px;padding:22px 0
+    }
+    @media (max-width:768px){.footer .cols{grid-template-columns:1fr}}
+    .footer a{color:#e2e8f0}
+    .copy{border-top:1px solid rgba(226,232,240,.2);padding:12px 0;font-size:12px;color:#a8b2c3}
+    .contact-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+    .contact-card form{display:grid;gap:10px}
+    .cta-wa{
+      display:inline-flex;align-items:center;gap:8px;background:#25D366;color:#073d1d;padding:10px 12px;border-radius:12px;font-weight:800
+    }
+    .announce{background:linear-gradient(90deg,var(--primary),var(--accent));color:#fff;padding:8px 0;font-weight:700;text-align:center}
+  </style>
+</head>
+<body>
+  <div class="announce">Envíos locales y retiros en tienda • Atención personalizada</div>
+  <header>
+    <div class="container topbar">
+      <div class="brand">
+        <div class="logo">LM</div>
+        <h1>LIBRERIA MERCE</h1>
+      </div>
+      <nav>
+        <a href="#inicio">Inicio</a>
+        <a href="#productos">Productos</a>
+        <a href="#ofertas">Ofertas</a>
+        <a href="#contacto">Contacto N° 3794583440</a>
+        <button id="openCart" class="cart-btn" aria-label="Abrir carrito">
+          <span>Carrito</span> <span id="cartCount" class="badge">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" id="inicio">
+    <!-- Filtros -->
+    <section class="hero">
+      <h2 class="section-title">Buscá y filtrá</h2>
+      <div class="filters">
+        <input id="searchInput" class="input" type="search" placeholder="Buscar productos (ej: lapicera, cuaderno, resaltador)..." />
+        <select id="categorySelect" class="select">
+          <option value="todas">Todas las categorías</option>
+          <option value="Utiles escolares">Útiles escolares</option>
+          <option value="Papeleria">Papelería</option>
+          <option value="Cuadernos">Cuadernos</option>
+          <option value="Oficina">Artículos de oficina</option>
+          <option value="Arte">Arte</option>
+        </select>
+        <select id="sortSelect" class="select">
+          <option value="relevancia">Ordenar: Relevancia</option>
+          <option value="precio_asc">Precio (menor a mayor)</option>
+          <option value="precio_desc">Precio (mayor a menor)</option>
+          <option value="nombre_asc">Nombre (A-Z)</option>
+        </select>
+      </div>
+      <div class="helper">Tip: combiná búsqueda + categoría para afinar resultados.</div>
+    </section>
+
+    <!-- Productos -->
+    <section id="productos">
+      <h2 class="section-title">Productos</h2>
+      <p class="muted">Catálogo dinámico: editá el arreglo <strong>PRODUCTOS</strong> en el código.</p>
+      <div id="grid" class="grid"></div>
+    </section>
+
+    <!-- Ofertas (ancla simple que usa el mismo grid filtrado por etiqueta) -->
+    <section id="ofertas">
+      <h2 class="section-title">Ofertas</h2>
+      <p class="muted">Aprovechá descuentos seleccionados.</p>
+      <div id="gridOfertas" class="grid"></div>
+    </section>
+
+    <!-- Contacto -->
+    <section id="contacto">
+      <h2 class="section-title">Contacto</h2>
+      <div class="contact-card">
+        <p><strong>Atiende:</strong> Mercedes Acosta</p>
+        <p><strong>Email:</strong> <a href="mailto:libreriamerce@gmail.com">libreriamerce@gmail.com</a></p>
+        <p><strong>WhatsApp:</strong> <a class="cta-wa" href="https://wa.me/3794583440" target="_blank" rel="noopener">Escribinos al 3794583440</a></p>
+        <form id="contactForm">
+          <input class="input" type="text" id="cName" value="Mercedes Acosta" />
+          <input class="input" type="email" id="cEmail" value="libreriamerce@gmail.com" />
+          <textarea class="input" id="cMsg" rows="4">¡Hola! Gracias por elegir LIBRERIA MERCE. Queremos ayudarte con todo lo que necesitás para la escuela, la oficina y tus proyectos de arte. Contanos qué buscás y te ofrecemos las mejores opciones y precios.</textarea>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button type="submit" class="btn">Enviar correo</button>
+            <a id="waQuick" class="cta-wa" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container cols">
+      <div>
+        <h3>LIBRERIA MERCE</h3>
+        <p>Útiles escolares, papelería, cuadernos, oficina y arte. Atención personalizada.</p>
+        <p class="muted">Medios de pago: Mercado Pago, tarjetas, transferencia, efectivo.</p>
+      </div>
+      <div>
+        <h4>Redes</h4>
+        <ul style="list-style:none;padding:0;margin:0;display:grid;gap:6px">
+          <li><a href="https://wa.me/3794583440" target="_blank" rel="noopener">WhatsApp</a></li>
+          <li><a href="#" target="_blank" rel="noopener">Instagram</a></li>
+          <li><a href="#" target="_blank" rel="noopener">Facebook</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Dirección</h4>
+        <p>(Agregá tu dirección aquí)</p>
+        <p class="muted">Lun–Sáb 9 a 19 h</p>
+      </div>
+    </div>
+    <div class="copy">
+      <div class="container">© <span id="year"></span> LIBRERIA MERCE. Todos los derechos reservados.</div>
+    </div>
+  </footer>
+
+  <!-- Drawer Carrito -->
+  <div id="drawer" class="drawer" aria-hidden="true">
+    <div class="backdrop" id="closeCart" tabindex="-1" aria-label="Cerrar carrito"></div>
+    <div class="panel" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+      <header><h3 id="cartTitle">Tu carrito</h3></header>
+      <div id="cartList" class="cart-list"></div>
+      <footer>
+        <div class="total"><span>Total</span><span id="cartTotal">$ 0</span></div>
+        <button id="checkoutBtn" class="checkout">Finalizar compra por WhatsApp</button>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    /* =========================
+       CONFIG / CATÁLOGO
+    ==========================*/
+    const PRODUCTOS = [
+      {id:1, nombre:"TERMON DE LAPIZ", categoria:"Utiles escolares", precio:850, stock:30, oferta:false, img:"https://picsum.photos/seed/lapicera/600/450"},
+      {id:2, nombre:"Resaltador Pastel x6", categoria:"Utiles escolares", precio:5200, stock:15, oferta:true,  descuento:15, img:"https://picsum.photos/seed/resaltadores/600/450"},
+      {id:3, nombre:"Cuaderno Rivadavia Tapa Dura A5", categoria:"Cuadernos", precio:3800, stock:20, oferta:false, img:"https://picsum.photos/seed/cuaderno/600/450"},
+      {id:4, nombre:"Block de Hojas A4 80g x500", categoria:"Papeleria", precio:12990, stock:10, oferta:true,  descuento:10, img:"https://picsum.photos/seed/resma/600/450"},
+      {id:5, nombre:"Carpeta N°3 con Broches", categoria:"Papeleria", precio:2990, stock:25, oferta:false, img:"https://picsum.photos/seed/carpeta/600/450"},
+      {id:6, nombre:"Bolígrafos Negros x12", categoria:"Oficina", precio:7400, stock:12, oferta:true,  descuento:20, img:"https://picsum.photos/seed/boligrafos/600/450"},
+      {id:7, nombre:"Marcadores Permanentes x4", categoria:"Oficina", precio:5900, stock:18, oferta:false, img:"https://picsum.photos/seed/marcadores/600/450"},
+      {id:8, nombre:"Acuarelas 24 Colores", categoria:"Arte", precio:11200, stock:8, oferta:true,  descuento:12, img:"https://picsum.photos/seed/acuarelas/600/450"},
+      {id:9, nombre:"Lápices de Colores x12", categoria:"Arte", precio:6300, stock:22, oferta:false, img:"https://picsum.photos/seed/lapices/600/450"},
+      {id:10,nombre:"Corrector en Cinta 6m", categoria:"Utiles escolares", precio:1990, stock:16, oferta:false, img:"https://picsum.photos/seed/corrector/600/450"},
+    ];
+
+    const fmt = (n)=> new Intl.NumberFormat('es-AR',{minimumFractionDigits:0}).format(n);
+    const priceLabel = (p)=> `$ ${fmt(p)}`;
+
+    /* =========================
+       ESTADO / STORAGE
+    ==========================*/
+    const LS_KEY = "merce_cart_v1";
+    let CART = JSON.parse(localStorage.getItem(LS_KEY) || "[]"); // [{id, qty}]
+    const saveCart = ()=> localStorage.setItem(LS_KEY, JSON.stringify(CART));
+
+    const findProduct = (id)=> PRODUCTOS.find(p=>p.id===id);
+    const stockDisponible = (id)=>{
+      const p = findProduct(id);
+      const enCarrito = CART.find(i=>i.id===id)?.qty || 0;
+      return Math.max(0, (p?.stock||0) - enCarrito);
+    };
+
+    /* =========================
+       RENDER PRODUCTOS
+    ==========================*/
+    const $grid = document.getElementById('grid');
+    const $gridOfertas = document.getElementById('gridOfertas');
+    const $cartCount = document.getElementById('cartCount');
+
+    const cardHTML = (p)=>{
+      const esOferta = p.oferta===true && p.descuento>0;
+      const precioFinal = esOferta ? Math.round(p.precio*(1 - p.descuento/100)) : p.precio;
+      const hayStock = p.stock>0;
+      const disponible = stockDisponible(p.id);
+      return `
+        <article class="card">
+          <div class="thumb"><img src="${p.img}" alt="${p.nombre}"></div>
+          <div class="body">
+            <div class="title">${p.nombre}</div>
+            <div class="category">${p.categoria}</div>
+            <div class="price-row">
+              <div class="price">${priceLabel(precioFinal)}</div>
+              ${esOferta ? `<div class="old">${priceLabel(p.precio)}</div>` : ``}
+              ${p.oferta ? `<span class="offer-tag">OFERTA</span>` : ``}
+            </div>
+            <div class="stock">${disponible>0 ? `Stock: ${disponible}` : `<span style="color:var(--danger);font-weight:700">Sin stock</span>`}</div>
+            <div class="actions">
+              <button class="btn" ${disponible<=0?'disabled':''} data-add="${p.id}">Agregar</button>
+              <button class="btn btn-outline" data-info="${p.id}">Detalles</button>
+            </div>
+          </div>
+        </article>
+      `;
+    };
+
+    function filtrarProductos({q="", cat="todas", sort="relevancia", soloOfertas=false}={}){
+      q = q.trim().toLowerCase();
+      let list = PRODUCTOS.filter(p=>{
+        const matchText = !q || p.nombre.toLowerCase().includes(q);
+        const matchCat  = cat==="todas" || p.categoria===cat;
+        const matchOfer = !soloOfertas || p.oferta===true;
+        return matchText && matchCat && matchOfer;
+      });
+      if(sort==="precio_asc") list.sort((a,b)=>precioReal(a)-precioReal(b));
+      if(sort==="precio_desc") list.sort((a,b)=>precioReal(b)-precioReal(a));
+      if(sort==="nombre_asc") list.sort((a,b)=>a.nombre.localeCompare(b.nombre,"es"));
+      return list;
+    }
+    const precioReal = (p)=> (p.oferta && p.descuento>0) ? Math.round(p.precio*(1-p.descuento/100)) : p.precio;
+
+    function renderProductos(){
+      const q   = document.getElementById('searchInput').value;
+      const cat = document.getElementById('categorySelect').value;
+      const sort= document.getElementById('sortSelect').value;
+      const list = filtrarProductos({q,cat,sort});
+      $grid.innerHTML = list.map(cardHTML).join('');
+      // Ofertas
+      const listOf = filtrarProductos({q:"",cat:"todas",sort,soloOfertas:true});
+      $gridOfertas.innerHTML = listOf.length? listOf.map(cardHTML).join('') : `<p class="muted">No hay ofertas activas.</p>`;
+      bindCardButtons();
+    }
+
+    /* =========================
+       CARRITO
+    ==========================*/
+    const $drawer = document.getElementById('drawer');
+    const $openCart = document.getElementById('openCart');
+    const $closeCart = document.getElementById('closeCart');
+    const $cartList = document.getElementById('cartList');
+    const $cartTotal = document.getElementById('cartTotal');
+    const $checkoutBtn = document.getElementById('checkoutBtn');
+
+    function cartCount(){
+      const n = CART.reduce((a,i)=>a+i.qty,0);
+      $cartCount.textContent = n;
+    }
+    function addToCart(id){
+      const disp = stockDisponible(id);
+      if(disp<=0){ alert("No hay más stock disponible de este producto."); return; }
+      const it = CART.find(i=>i.id===id);
+      if(it){ it.qty += 1; }
+      else{ CART.push({id, qty:1}); }
+      saveCart(); cartCount(); renderProductos(); renderCart();
+    }
+    function removeFromCart(id){
+      CART = CART.filter(i=>i.id!==id);
+      saveCart(); cartCount(); renderProductos(); renderCart();
+    }
+    function changeQty(id, delta){
+      const it = CART.find(i=>i.id===id);
+      if(!it) return;
+      if(delta>0){
+        if(stockDisponible(id)<=0){ alert("Alcanzaste el stock disponible."); return; }
+        it.qty += 1;
+      }else{
+        it.qty -= 1;
+        if(it.qty<=0){ return removeFromCart(id); }
+      }
+      saveCart(); cartCount(); renderProductos(); renderCart();
+    }
+    function cartItemsDetailed(){
+      return CART.map(it=>{
+        const p = findProduct(it.id);
+        const unit = precioReal(p);
+        const subtotal = unit*it.qty;
+        return {...it, nombre:p.nombre, precioUnit:unit, subtotal, categoria:p.categoria};
+      });
+    }
+    function renderCart(){
+      const rows = cartItemsDetailed();
+      if(rows.length===0){
+        $cartList.innerHTML = `<p class="muted">Tu carrito está vacío.</p>`;
+        $cartTotal.textContent = "$ 0";
+        return;
+      }
+      $cartList.innerHTML = rows.map(r=>`
+        <div class="cart-item">
+          <div style="width:64px;height:64px;overflow:hidden;border-radius:10px;background:#f1f5f9"><img src="${findProduct(r.id).img}" alt="${r.nombre}"></div>
+          <div>
+            <div style="font-weight:700">${r.nombre}</div>
+            <div class="muted" style="font-size:12px">${r.categoria}</div>
+            <div class="muted" style="font-size:12px">Unit: ${priceLabel(r.precioUnit)} • Subt: ${priceLabel(r.subtotal)}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;align-items:end">
+            <div class="qty">
+              <button data-dec="${r.id}" aria-label="Disminuir">−</button>
+              <strong>${r.qty}</strong>
+              <button data-inc="${r.id}" aria-label="Aumentar">+</button>
+            </div>
+            <button class="danger" data-del="${r.id}">Quitar</button>
+          </div>
+        </div>
+      `).join('');
+      const total = rows.reduce((a,r)=>a+r.subtotal,0);
+      $cartTotal.textContent = priceLabel(total);
+      bindCartButtons();
+    }
+    function bindCardButtons(){
+      document.querySelectorAll('[data-add]').forEach(btn=>{
+        btn.onclick = ()=> addToCart(Number(btn.dataset.add));
+      });
+      document.querySelectorAll('[data-info]').forEach(btn=>{
+        btn.onclick = ()=> alert("Producto: " + findProduct(Number(btn.dataset.info)).nombre);
+      });
+    }
+    function bindCartButtons(){
+      document.querySelectorAll('[data-inc]').forEach(b=> b.onclick=()=> changeQty(Number(b.dataset.inc), +1));
+      document.querySelectorAll('[data-dec]').forEach(b=> b.onclick=()=> changeQty(Number(b.dataset.dec), -1));
+      document.querySelectorAll('[data-del]').forEach(b=> b.onclick=()=> removeFromCart(Number(b.dataset.del)));
+    }
+
+    /* =========================
+       CHECKOUT por WhatsApp
+    ==========================*/
+    function buildWhatsAppMessage(){
+      const rows = cartItemsDetailed();
+      if(rows.length===0) return "";
+      const total = rows.reduce((a,r)=>a+r.subtotal,0);
+      const lines = [
+        "*Pedido nuevo – LIBRERIA MERCE*",
+        "",
+        ...rows.map(r=>`• ${r.nombre} x${r.qty} — $ ${fmt(r.subtotal)} (Unit $ ${fmt(r.precioUnit)})`),
+        "",
+        `*TOTAL:* $ ${fmt(total)}`,
+        "",
+        "Datos de contacto:",
+        "Nombre: (completá aquí)",
+        "Método de pago: (MP / tarjeta / efectivo / transferencia)",
+        "Retiro/Envío: (dirección u opción)"
+      ];
+      return encodeURIComponent(lines.join("\n"));
+    }
+    function openWhatsApp(){
+      const msg = buildWhatsAppMessage();
+      if(!msg){ alert("Tu carrito está vacío."); return; }
+      const url = `https://wa.me/+543794583440?text=${msg}`;
+      window.open(url, "_blank");
+    }
+
+    /* =========================
+       CONTACTO (mailto y WA)
+    ==========================*/
+    document.getElementById('contactForm').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const name = document.getElementById('cName').value.trim();
+      const email= document.getElementById('cEmail').value.trim();
+      const msg  = document.getElementById('cMsg').value.trim();
+      const subject = encodeURIComponent("Consulta desde la web – LIBRERIA MERCE");
+      const body = encodeURIComponent(`Nombre: ${name}\nEmail: ${email}\n\n${msg}`);
+      window.location.href = `mailto:libreriamerce@gmail.com?subject=${subject}&body=${body}`;
+    });
+    document.getElementById('waQuick').addEventListener('click',(e)=>{
+      const name = document.getElementById('cName').value.trim();
+      const msg  = document.getElementById('cMsg').value.trim();
+      const text = encodeURIComponent(`Hola, soy ${name}. ${msg}`);
+      e.currentTarget.href = `https://wa.me/3794583440?text=${text}`;
+    });
+
+    /* =========================
+       UI: Drawer carrito y filtros
+    ==========================*/
+    document.getElementById('openCart').onclick = ()=>{
+      renderCart();
+      document.getElementById('drawer').classList.add('open');
+      document.getElementById('drawer').setAttribute('aria-hidden','false');
+    };
+    document.getElementById('closeCart').onclick = ()=>{
+      document.getElementById('drawer').classList.remove('open');
+      document.getElementById('drawer').setAttribute('aria-hidden','true');
+    };
+    document.getElementById('checkoutBtn').onclick = openWhatsApp;
+
+    ['searchInput','categorySelect','sortSelect'].forEach(id=>{
+      document.getElementById(id).addEventListener('input', renderProductos);
+      document.getElementById(id).addEventListener('change', renderProductos);
+    });
+
+    /* =========================
+       INIT
+    ==========================*/
+    function init(){
+      document.getElementById('year').textContent = new Date().getFullYear();
+      cartCount();
+      renderProductos();
+    }
+    init();
+  </script>
+</body>
+</html>
